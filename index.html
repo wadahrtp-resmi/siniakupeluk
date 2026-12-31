@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sending Virtual Hug...</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF6F0;
+      --bg-card: #FFFFFF;
+      --ink: #2C2623;
+      --ink-soft: #6E6259;
+      --accent: #E07A5F;
+      --accent-glow: rgba(224, 122, 95, 0.25);
+      --border: #2C2623;
+      --shadow: rgba(44, 38, 35, 0.08);
+    }
+
+    body.dark {
+      --bg: #1A1715;
+      --bg-card: #24201D;
+      --ink: #F2EBE3;
+      --ink-soft: #B5A89D;
+      --accent: #F29E86;
+      --accent-glow: rgba(242, 158, 134, 0.22);
+      --border: #E5DCD2;
+      --shadow: rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Patrick Hand', cursive, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: background-color 0.6s ease, color 0.6s ease;
+      overflow-x: hidden;
+    }
+
+    /* Soft ambient background glow when holding hug */
+    .aura {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, var(--accent-glow) 0%, transparent 65%);
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.8s ease, transform 1.2s ease;
+      z-index: 0;
+    }
+
+    body.hugging .aura {
+      opacity: 1;
+      transform: scale(1.3);
+    }
+
+    /* Top controls */
+    .controls {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      display: flex;
+      gap: 10px;
+      z-index: 10;
+    }
+
+    .icon-btn {
+      background: var(--bg-card);
+      color: var(--ink);
+      border: 1.8px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--shadow);
+      transition: transform 0.2s ease, background-color 0.3s ease;
+    }
+
+    .icon-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .icon-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Main Card */
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 2.5px solid var(--border);
+      border-radius: 26px 22px 28px 20px / 22px 26px 20px 28px;
+      padding: 40px 28px 34px;
+      text-align: center;
+      box-shadow: 6px 8px 0 var(--shadow);
+      transition: background-color 0.6s ease, border-color 0.6s ease, transform 0.5s ease;
+    }
+
+    body.hugging .card {
+      transform: scale(1.02);
+    }
+
+    h1.title {
+      font-family: 'Caveat', cursive;
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      color: var(--ink-soft);
+      margin-bottom: 18px;
+      min-height: 1.5em;
+    }
+
+    /* SVG Character */
+    .doodle-wrap {
+      width: 170px;
+      height: 145px;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    svg.hugger {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .stroke {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.6s ease;
+    }
+
+    .heart-fill {
+      fill: var(--accent);
+      stroke: var(--ink);
+      stroke-width: 2.5;
+      stroke-linejoin: round;
+      transform-origin: 100px 102px;
+      animation: heartbeat 2.2s infinite ease-in-out;
+      transition: fill 0.6s ease;
+    }
+
+    body.hugging .heart-fill {
+      animation: heartbeat-fast 1s infinite ease-in-out;
+    }
+
+    .arm-left {
+      transform-origin: 68px 86px;
+      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .arm-right {
+      transform-origin: 132px 86px;
+      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    body.hugging .arm-left {
+      transform: rotate(28deg) translate(6px, 4px);
+    }
+
+    body.hugging .arm-right {
+      transform: rotate(-28deg) translate(-6px, 4px);
+    }
+
+    .head-group {
+      transform-origin: 100px 70px;
+      animation: breathe 4s infinite ease-in-out;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.16); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.1); }
+      70% { transform: scale(1); }
+    }
+
+    @keyframes heartbeat-fast {
+      0%, 100% { transform: scale(1.05); }
+      50% { transform: scale(1.28); }
+    }
+
+    /* Loading Bar */
+    .loading-section {
+      margin-top: 8px;
+      transition: opacity 0.5s ease;
+    }
+
+    .loading-label {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+      min-height: 1.6em;
+      color: var(--ink);
+    }
+
+    .bar-outer {
+      width: 88%;
+      height: 18px;
+      margin: 0 auto 10px;
+      border: 2.5px solid var(--border);
+      border-radius: 12px 10px 14px 11px;
+      padding: 2.5px;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    .bar-inner {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 8px;
+      transition: width 0.25s linear;
+    }
+
+    .deep-note {
+      font-size: 1.05rem;
+      color: var(--ink-soft);
+      min-height: 2.8em;
+      line-height: 1.45;
+      padding: 0 6px;
+      opacity: 1;
+      transition: opacity 0.5s ease;
+    }
+
+    /* Final Hug Sent State */
+    .final-section {
+      display: none;
+      margin-top: 6px;
+      animation: fadeUp 0.9s ease forwards;
+    }
+
+    .final-section.show {
+      display: block;
+    }
+
+    .hug-sent-text {
+      font-family: 'Caveat', cursive;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .final-message {
+      font-size: 1.12rem;
+      line-height: 1.55;
+      color: var(--ink);
+      margin-bottom: 22px;
+      padding: 0 8px;
+    }
+
+    .hold-btn {
+      background: var(--accent);
+      color: #FFFFFF;
+      border: 2.5px solid var(--border);
+      border-radius: 999px;
+      padding: 12px 26px;
+      font-family: inherit;
+      font-size: 1.12rem;
+      cursor: pointer;
+      box-shadow: 3px 4px 0 var(--border);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      touch-action: none;
+    }
+
+    .hold-btn:active, body.hugging .hold-btn {
+      transform: translate(2px, 3px);
+      box-shadow: 1px 1px 0 var(--border);
+    }
+
+    .hold-hint {
+      font-size: 0.92rem;
+      color: var(--ink-soft);
+      margin-top: 10px;
+      min-height: 1.3em;
+    }
+
+    .hug-timer {
+      font-size: 0.95rem;
+      color: var(--accent);
+      margin-top: 4px;
+      min-height: 1.3em;
+    }
+
+    .actions-row {
+      margin-top: 18px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ghost-btn {
+      background: transparent;
+      color: var(--ink-soft);
+      border: 1.5px dashed var(--border);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .ghost-btn:hover {
+      color: var(--ink);
+    }
+
+    /* Name Input Modal / Setup */
+    .setup-box {
+      margin-bottom: 14px;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .setup-input {
+      background: transparent;
+      border: none;
+      border-bottom: 2px dashed var(--border);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 1.05rem;
+      padding: 4px 8px;
+      width: 170px;
+      text-align: center;
+      outline: none;
+    }
+
+    .setup-input::placeholder {
+      color: var(--ink-soft);
+      opacity: 0.7;
+    }
+
+    .start-btn {
+      background: var(--ink);
+      color: var(--bg-card);
+      border: none;
+      border-radius: 999px;
+      padding: 10px 26px;
+      font-family: inherit;
+      font-size: 1.1rem;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: transform 0.2s ease;
+    }
+
+    .start-btn:hover {
+      transform: scale(1.04);
+    }
+
+    .watermark {
+      position: fixed;
+      bottom: 14px;
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+      opacity: 0.65;
+      z-index: 1;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="aura"></div>
+
+  <div class="controls">
+    <button class="icon-btn" id="soundToggle" title="Suara lembut">🔇 Suara: Mati</button>
+    <button class="icon-btn" id="themeToggle" title="Mode Malam">🌙</button>
+  </div>
+
+  <main class="card">
+    <h1 class="title">sending virtual hug</h1>
+    <p class="subtitle" id="greetingLine">untuk kamu yang sedang bertahan hari ini</p>
+
+    <div class="doodle-wrap">
+      <svg class="hugger" viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+        <!-- Left Arm -->
+        <path class="stroke arm-left" d="M 68 84 C 42 74, 28 84, 34 94 C 40 102, 58 96, 68 94" />
+        <!-- Right Arm -->
+        <path class="stroke arm-right" d="M 132 84 C 158 74, 172 84, 166 94 C 160 102, 142 96, 132 94" />
+        <!-- Head / Body -->
+        <g class="head-group">
+          <path class="stroke" d="M 64 88 C 60 44, 140 44, 136 88" />
+          <!-- Cute eyes -->
+          <circle cx="88" cy="70" r="3" fill="var(--ink)" />
+          <circle cx="112" cy="70" r="3" fill="var(--ink)" />
+          <!-- Soft smile -->
+          <path class="stroke" style="stroke-width: 2.5;" d="M 95 77 Q 100 82 105 77" />
+        </g>
+        <!-- Heart -->
+        <path class="heart-fill" d="M 100 116 C 100 116 82 103 82 93 C 82 86 91 84 96 90 L 100 94 L 104 90 C 109 84 118 86 118 93 C 118 103 100 116 100 116 Z" />
+      </svg>
+    </div>
+
+    <!-- Step 1: Intro -->
+    <section id="introSection">
+      <div class="setup-box">
+        <input type="text" id="nameInput" class="setup-input" placeholder="tulis namamu (opsional)" maxlength="24" />
+      </div>
+      <button class="start-btn" id="startBtn">terima pelukan</button>
+    </section>
+
+    <!-- Step 2: Loading -->
+    <section class="loading-section" id="loadingSection" style="display: none;">
+      <div class="loading-label" id="loadingLabel">loading... 0%</div>
+      <div class="bar-outer">
+        <div class="bar-inner" id="barInner"></div>
+      </div>
+      <p class="deep-note" id="deepNote">tarik napas pelan-pelan ya...</p>
+    </section>
+
+    <!-- Step 3: Hug Sent -->
+    <section class="final-section" id="finalSection">
+      <div class="hug-sent-text">hug sent!</div>
+      <p class="final-message" id="finalMessage">
+        Kamu tidak harus selalu kuat setiap saat. Terima kasih sudah bertahan sejauh ini. Pelukan ini untukmu—tanpa syarat, tanpa buru-buru.
+      </p>
+      <button class="hold-btn" id="holdBtn">tahan untuk memeluk lebih lama</button>
+      <div class="hold-hint" id="holdHint">sentuh & tahan tombol di atas</div>
+      <div class="hug-timer" id="hugTimer"></div>
+
+      <div class="actions-row">
+        <button class="ghost-btn" id="replayBtn">ulangi pelukan</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="watermark">dibuat pelan-pelan, untuk hati yang lelah</div>
+
+  <script>
+    const themeToggle = document.getElementById('themeToggle');
+    const soundToggle = document.getElementById('soundToggle');
+    const introSection = document.getElementById('introSection');
+    const loadingSection = document.getElementById('loadingSection');
+    const finalSection = document.getElementById('finalSection');
+    const startBtn = document.getElementById('startBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    const nameInput = document.getElementById('nameInput');
+    const greetingLine = document.getElementById('greetingLine');
+    const loadingLabel = document.getElementById('loadingLabel');
+    const barInner = document.getElementById('barInner');
+    const deepNote = document.getElementById('deepNote');
+    const finalMessage = document.getElementById('finalMessage');
+    const holdBtn = document.getElementById('holdBtn');
+    const holdHint = document.getElementById('holdHint');
+    const hugTimer = document.getElementById('hugTimer');
+
+    let recipientName = '';
+    let soundEnabled = false;
+    let audioCtx = null;
+    let progressInterval = null;
+    let holdStart = null;
+    let holdTimerInterval = null;
+
+    const deepSteps = [
+      { at: 0,   text: "tarik napas pelan-pelan ya..." },
+      { at: 18,  text: "melepaskan semua beban yang sempat kamu simpan sendiri..." },
+      { at: 38,  text: "tidak apa-apa kalau hari ini terasa terlalu berat." },
+      { at: 58,  text: "mengumpulkan hangat yang paling tulus untukmu..." },
+      { at: 78,  text: "semua yang kamu rasakan itu valid. kamu sudah berusaha sebaik mungkin." },
+      { at: 92,  text: "hampir sampai... pelukan ini tinggal satu detak lagi." }
+    ];
+
+    // Dark / Light Mode
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      themeToggle.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+    });
+
+    // Web Audio API (Soft Ambient Chime & Heartbeat)
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playChime(freq = 392, duration = 1.6) {
+      if (!soundEnabled || !audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    soundToggle.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      if (soundEnabled) {
+        initAudio();
+        soundToggle.textContent = '🔊 Suara: Hidup';
+        playChime(440,
