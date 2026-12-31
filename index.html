@@ -45,13 +45,13 @@ button:focus-visible{outline:4px solid var(--soft)}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const loading=["Mengumpulkan semua kehangatan…","Membungkus rasa peduli…","Melewati jarak di antara kita…","Mencari hatimu yang sedang lelah…","Hampir sampai…"];
+const loading=["Mengumpulkan semua kehangatan…","Membungkus rasa peduli…","Kamu aman kok…","Mencari hatimu yang sedang lelah…","Hampir sampai…"];
 const deep=[
 "Hai. Aku tahu kamu sudah berusaha keras, bahkan di hari ketika tak ada yang melihatnya.",
 "Kamu tidak harus selalu kuat. Capek itu boleh. Menangis juga boleh.",
 "Hal-hal yang kamu pendam sendirian itu berat. Pantas saja kamu lelah.",
-"Kalo lelah, singgah saja sejenak.",
-"Pelan-pelan saja. Bertahan sampai hari ini pun sudah berarti."];
+"Kalo lelah, singgah saja dulu, jangan terlalu di buru2.",
+"Pelan-pelan saja. Bertahan sampai hari ini pun kamu sudah luar biasa."];
 let p=0,i=-1,stage=0,hold=0,timer;
 const load=setInterval(()=>{
   p++;$('fill').style.width=p+'%';
